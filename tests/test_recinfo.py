@@ -71,5 +71,29 @@ class RecinfoTitel(unittest.TestCase):
             self.assertEqual(r['title'], 'Die Schöne und das Biest')
 
 
+class ExtendNegativ(unittest.TestCase):
+    def _titel(self, feld):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'RECInfo.txt'
+            p.write_bytes(b'\x00\x00ZDF HD\x00' + feld + b'\x00\x00')
+            return E.parse_recinfo(p)['title']
+
+    def test_positiv(self):
+        self.assertEqual(self._titel(b'\x05Die Sch\xf6ne und das Biest'), 'Die Schöne und das Biest')
+
+    def test_kennbyte_nicht_05(self):
+        self.assertEqual(self._titel(b'\x10Die Sch\xf6ne'), 'Die Sch')
+
+    def test_iso6937_artig(self):
+        self.assertEqual(self._titel(b'\x1fDie Sch\xc8one'), 'Die Sch')
+
+    def test_laengengrenze_hochbyte_dann_muell(self):
+        self.assertEqual(self._titel(b'\x05Die Sch\xf6' + b'a' * 200), 'Die Sch')
+
+    def test_utf8_folge(self):
+        self.assertEqual(self._titel(b'\x05Die Sch\xc3\xb6ne'), 'Die Sch')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -124,11 +124,21 @@ def _extend_latin1_title(data: bytes, channel: str, title: str) -> str:
     i = data.find(t_b, start)
     if i < 0:
         return title
+    # Nur Felder mit DVB-Kennbyte 0x05 (ISO 8859-9, EN 300 468) direkt vor dem Titel.
+    if i < 1 or data[i - 1] != 0x05:
+        return title
     j = i + len(t_b)
     m = re.match(rb'[\x20-\x7e\xa0-\xff]+', data[j:])
     if not m or not re.search(rb'[\xa0-\xff]', m.group(0)):
         return title
-    return (title + m.group(0).decode('iso8859_9')).strip()
+    run = m.group(0)
+    try:   # gültiges UTF-8 mit Hochbytes: kein Latin-1, nicht anfassen
+        run.decode('utf-8')
+        return title
+    except UnicodeDecodeError:
+        pass
+    new = (title + run.decode('iso8859_9')).strip()
+    return new if len(new) <= 150 else title
 
 
 # ── TMDb client ───────────────────────────────────────────────────────────────
