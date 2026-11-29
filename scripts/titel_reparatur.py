@@ -190,9 +190,11 @@ def log_state():
             if "begonnen" in d:
                 begonnen.add(o)
                 fertig.discard(o)
-            elif "id" in d and "ok" in d:
+            elif "id" in d and d.get("ok") is True:
                 begonnen.discard(o)
                 fertig.add(o)
+            # ok=False: bleibt 'begonnen' (NFO ist schon geaendert) -> naechster Lauf = Wiederaufnahme.
+            # Keine Endlosschleife: ein Fehler beendet den Lauf (break), zusaetzlich begrenzt --limit.
     return fertig, begonnen
 
 
@@ -253,7 +255,8 @@ def run_titel(args, E):
             log({"ordner": c["ordner"], "fehler": "Jellyfin-Eintrag nicht eindeutig gefunden"})
             continue
         a = req(f"/Users/{user}/Items/{iid}")
-        if c["resume"] and a.get("Name") == c["neu"]:
+        # Nur wenn Name stimmt UND gesperrt: sonst jf_cycle (sperrt auch nach SSH-Abbruch/NAS-Neustart wieder).
+        if c["resume"] and a.get("Name") == c["neu"] and a.get("LockData") is True:
             log({"id": iid, "ordner": c["ordner"], "neu": c["neu"], "name_jetzt": a.get("Name"),
                  "ok": True, "gesperrt": a.get("LockData"), "hinweis": "Wiederaufnahme: Jellyfin schon korrekt"})
             continue
