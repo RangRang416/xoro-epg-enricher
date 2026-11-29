@@ -6,6 +6,21 @@ Diese Datei ist Zustandsbeschreibung, keine Historie. Für Entscheidungsverläuf
 
 ---
 
+## Ziel (PM, Bernd-Freigabe 2026-11-29, claude-system#116)
+
+Filme, Serien, Fotos und Heimvideos landen von selbst mit deutschen Titeln und Beschreibungen in Jellyfin und laufen auf Fernseher und Handy ohne Ruckeln — auch beim Wechsel zwischen den Geräten (auf dem Handy anfangen, auf dem Fernseher weiterschauen). Fotos und Heimvideos kommen über Immich geordnet dazu.
+
+**Zuführungswege (jeder mit eigenen Fehlerquellen, Probleme gehören in Issues, nicht hierher):**
+1. **JDownloader auf dem Desktop-PC** → Eingangsordner auf der NAS (#53).
+2. **JDownloader auf dem Laptop** → derselbe Eingangsordner wie beim Desktop (neu, noch nicht eingerichtet).
+3. **Bestand auf dem Desktop-PC** (`windows-e`, F:-Laufwerk) — der PC bleibt fest in der Kette (#45 gestrichen).
+4. **Bestand auf der Buffalo-Festplatte** — weiter in Betrieb (#52).
+5. **Fotos/Heimvideos über Immich** (#49–#51).
+
+**Entfallen:** Aufnahmen vom Xoro. Der Xoro ist außer Betrieb; Aufnahmen macht künftig der Samsung-Fernseher auf USB-Stick — diese sind gerätegebunden verschlüsselt und nur auf genau diesem Fernseher abspielbar, also kein Zuführungsweg für Jellyfin. Der Aufnahme-Zweig (USB Copy → `aufnahmen/inbox` → `enricher.py`) wird nicht weiterentwickelt; was schon in Jellyfin liegt, bleibt. Die Angabe unten „Windows-PC ist als Wiedergabe-/Verarbeitungsknoten eliminiert" und die Aufnahme-Architektur sind damit vom Orchestrator nachzuziehen.
+
+---
+
 ## Architektur (as-built)
 
 ```
