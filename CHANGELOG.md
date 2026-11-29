@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026-11-29] — #59 Titel am Umlaut abgeschnitten: enricher-Fix + Reparaturskript (noch nicht auf der NAS)
+
+- `enricher.py` `parse_recinfo`: ASCII-Notweg brach am ersten Latin-1-Byte ab („Die Sch“); Titel wird jetzt nur verlängert (Kennbyte 0x05, kein UTF-8, ≤150 Zeichen). Breitenprobe 179 Aufnahmen: 17 verlängert, 162 unverändert.
+- `scripts/titel_reparatur.py`: Bestand nur `<title>` korrigieren (Ordner bleiben), Jellyfin entsperren → Refresh → sperren mit try/finally + Wiederaufnahme, `--neu-tmdb` (falsche Zuordnung, eigener Trailer), `--restore`; Probelauf Standard.
+- Tests `tests/test_recinfo.py` (23 echte Fixtures) + `tests/test_titel_reparatur.py`; Opus-Review nach zwei Nachbesserungen freigegeben.
+- `scripts/trailer_rollout.py` (#58) ins Repo übernommen. Bekannt, unabhängig: 5 Fehler in `tests/test_inbox.py` (KeyError 'apply') schon auf main.
+
 ## [2026-11-18] — NAS: Jellyfin-Neustarts bei Laufwerks-Mount abgestellt (nur NAS-Config, nicht im Repo)
 
 - `mount-cifs.sh`: markiert `/volume1` bei jedem Lauf als shared (`mount --make-rshared`), Neustart-Block (PENDING_FLAG) entfernt; Boot-Health-Check bleibt.
