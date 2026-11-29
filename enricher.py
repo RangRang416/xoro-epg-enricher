@@ -96,10 +96,49 @@ def parse_recinfo(path: Path) -> dict:
     strings = [s.decode('ascii', errors='replace').strip()
                for s in re.findall(b'[\x20-\x7e]{4,}', data)]
     meaningful = [s for s in strings if not _is_junk(s)]
+    channel = meaningful[0] if meaningful else ''
+    title   = meaningful[1] if len(meaningful) > 1 else ''
     return {
-        'channel': meaningful[0] if meaningful else '',
-        'title':   meaningful[1] if len(meaningful) > 1 else '',
+        'channel': channel,
+        'title':   _extend_latin1_title(data, channel, title),
     }
+
+
+def _extend_latin1_title(data: bytes, channel: str, title: str) -> str:
+    """Notweg-Titel um den Latin-1-Rest nach dem ersten Nicht-ASCII-Byte verlängern (#59).
+
+    Der ASCII-Scan bricht am ersten Umlaut ab ("Die Sch" statt "Die Schöne ..."), weil Xoro
+    hier Latin-1 speichert. Nur der unmittelbar folgende Byte-Lauf wird angehängt, und nur
+    wenn er mindestens ein Byte >= 0xA0 enthält. Alle anderen Felder bleiben unangetastet
+    (ein Neu-Dekodieren aller Felder würde korrekte Titel zerstören)."""
+    if not title:
+        return title
+    t_b = title.encode('ascii', 'ignore')
+    if not t_b:
+        return title
+    start = 0
+    if channel:
+        c = data.find(channel.encode('ascii', 'ignore'))
+        if c >= 0:
+            start = c + len(channel.encode('ascii', 'ignore'))
+    i = data.find(t_b, start)
+    if i < 0:
+        return title
+    # Nur Felder mit DVB-Kennbyte 0x05 (ISO 8859-9, EN 300 468) direkt vor dem Titel.
+    if i < 1 or data[i - 1] != 0x05:
+        return title
+    j = i + len(t_b)
+    m = re.match(rb'[\x20-\x7e\xa0-\xff]+', data[j:])
+    if not m or not re.search(rb'[\xa0-\xff]', m.group(0)):
+        return title
+    run = m.group(0)
+    try:   # gültiges UTF-8 mit Hochbytes: kein Latin-1, nicht anfassen
+        run.decode('utf-8')
+        return title
+    except UnicodeDecodeError:
+        pass
+    new = (title + run.decode('iso8859_9')).strip()
+    return new if len(new) <= 150 else title
 
 
 # ── TMDb client ───────────────────────────────────────────────────────────────
