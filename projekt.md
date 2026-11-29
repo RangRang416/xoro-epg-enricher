@@ -23,8 +23,10 @@ Filme, Serien, Fotos und Heimvideos landen von selbst mit deutschen Titeln und B
 
 ## Architektur (as-built)
 
+**Aufnahme-Zweig stillgelegt (29.11.2026, #116):** Der Xoro ist außer Betrieb; der folgende Zweig wird nicht weiterentwickelt, vorhandene Aufnahmen bleiben in Jellyfin. Ob Samsung-TV-Aufnahmen als neuer Weg taugen, ist vorläufig offen (Verschlüsselung für Bernds Gerät ungeprüft, PM-Kommentar #116).
+
 ```
-Xoro HRT 8772 → USB-Stick → Synology USB Copy → /volume1/aufnahmen/inbox/
+Xoro HRT 8772 (stillgelegt) → USB-Stick → Synology USB Copy → /volume1/aufnahmen/inbox/
        ↓ (DSM Task, alle 10 Min)
   enricher.py: RECInfo.txt → TMDb/TVDb API → NFO + Cover, verschiebt nach
   /volume1/1/Filme (Movies) bzw. .../Serien (Show/Season NN/SxxEyy.*)
@@ -45,7 +47,7 @@ JDownloader (lädt + entpackt selbst) → /volume1/1/Eingang/
 ```
 Unsicheres bleibt im Eingang liegen (kein „Nicht erkannt"-Ordner, siehe Phasenstand). `unpack.py` (RAR-Notlösung, `--unpack`, AUS) packt nur Pakete, die ≥ 24 h komplett liegen, nie vor JDownloader; Archive wandern nach `_Reste/Archive-<Tag>/`, nie gelöscht. Code liegt auf der NAS unter `/volume1/dvb-library/` (inbox.py, enricher.py, unpack.py), Sicherung der Vorversion `*.bak-20261026`.
 
-Windows-PC ist als Wiedergabe-/Verarbeitungsknoten eliminiert (läuft nur noch als Xoro-Aufnahmequelle über CIFS-Mount `windows-e`). Zusätzliche Quellen per CIFS-Bind-Mount: `buffalo-archiv` (alte Linkstation, Guest/SMBv1, unzuverlässig — siehe #52), `windows-e`.
+Windows-Desktop-PC bleibt fest in der Kette (#45 gestrichen, 29.11.): Bestand über CIFS-Mount `windows-e` (nur E:; F: nicht freigegeben/gemountet, #37 offen) und JDownloader, der lokal nach `F:\JD-Download` lädt und per Entpack-Erweiterung direkt nach `Y:\Eingang\<Paket>` (NAS) entpackt. Laptop-Nachbau: #63. Zusätzliche Quellen per CIFS-Bind-Mount: `buffalo-archiv` (alte Linkstation, Guest/SMBv1, unzuverlässig — siehe #52), `windows-e`.
 
 Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Filmtitel; per Brücke (`immich_jellyfin_bridge.py`) werden Alben als Jellyfin-Collections gespiegelt (täglich 18 Uhr).
 
@@ -53,21 +55,20 @@ Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Fil
 
 | Bereich | Status |
 |---|---|
-| Kern-Pipeline (Aufnahme → NFO → Jellyfin) | Läuft produktiv |
+| Kern-Pipeline (Aufnahme → NFO → Jellyfin) | **Stillgelegt** (Xoro außer Betrieb, 29.11.); Bestand bleibt, #59 repariert ihn |
 | Wiedergabe ohne Transkodierung (ex-Phase VI) | Chromecast Direct Play funktioniert laut Feldbeobachtung 2026-05-30; kein VI-1/VI-3-Abschluss-Vermerk in der Historie — bei erneuten Transcoding-Problemen zuerst prüfen, ob das noch trägt, statt anzunehmen es sei formal abgeschlossen |
-| Serien-Metadaten (Episode-TypeOptions, deutsche Beschreibungen) | **Geklärt (2026-09-27, Issue-Kommentare geprüft):** #29 hat einen fertigen Plan (WI-0-Spike + WI-1-Fix, Root Cause: leerer `<plot>`-Fallback auf Serien-Overview + vermutlich falsches TVDb-v4-ID-Format), aber **nie umgesetzt** — kein Kommentar nach der Planung. Hängt vermutlich weiterhin an WI-2 (Episode-TypeOptions, Stand 2026-06-17 unverändert: „Scan-Ansatz noch nicht getestet"). Nächster Schritt bei Wiederaufnahme: WI-2 abschließen, dann #29-WI-0/WI-1 |
+| Serien-Metadaten (Episode-TypeOptions, deutsche Beschreibungen) — jetzt Sammel-Issue #62 | **Geklärt (2026-09-27, Issue-Kommentare geprüft):** #29 hat einen fertigen Plan (WI-0-Spike + WI-1-Fix, Root Cause: leerer `<plot>`-Fallback auf Serien-Overview + vermutlich falsches TVDb-v4-ID-Format), aber **nie umgesetzt** — kein Kommentar nach der Planung. Hängt vermutlich weiterhin an WI-2 (Episode-TypeOptions, Stand 2026-06-17 unverändert: „Scan-Ansatz noch nicht getestet"). Nächster Schritt bei Wiederaufnahme: WI-2 abschließen, dann #29-WI-0/WI-1 |
 | #53 Eingangsordner-Automatik | Serien + Filme live; Echttest „The Big Bang Theory" 2026-10-26 bestanden (4 Folgen automatisch einsortiert, Jellyfin zeigt deutsche Titel). **Offen:** (1) Unsicheres still im Eingang statt „Nicht erkannt"-Liste, (2) keine Zweitquelle (TVDb↔TMDb), (3) Film-Trailer, (4) Prüfung ob JDownloader „Archive nach Entpacken löschen" an hat |
 | #59 Titel am Umlaut abgeschnitten | **In Arbeit (Freigabe Bernd 29.11.):** Ursache `parse_recinfo`-Notweg (ASCII-Scan, 81/179 Aufnahmen) bricht am ersten Nicht-ASCII-Byte ab; `build_movie_nfo` übernimmt den EPG-Titel. Fix: Titel nur verlängern (Probelauf 17 verlängert, 162 unverändert). Bestand: 16 NFOs nur `<title>`, Ordner bleiben; „Die Sch“ = Die Schöne und das Biest (neu zuordnen, #47-Beleg); „Bares für Rares“ offen. |
-| #29 Bestandsserien (tinyMediaManager PRO/TVDB, `scripts/bestand_tmm.py`) | 3 von 46 Plänen angewendet (Wayward, Wednesday, Slow Horses); Rest erst nach Ende des Big-Bang-Downloads (NAS-Last). Von 11 „gesperrten" sind Columbo/Monk/Straßen von SF/Raumschiff Enterprise nur RAR-Reste neben fertigen Videos (freigebbar); echte Lücken: Bonanza, GoT, The Wire, Simpsons, Waltons, Parlament; Dalgliesh (andere TVDB-ID), Miss Marple (nicht erkannt). Nach jedem apply: Jellyfin braucht je nach Last 2–30 Min, Folgenzahl erst dann prüfen |
+| #62 (ex-#29) Bestandsserien (tinyMediaManager PRO/TVDB, `scripts/bestand_tmm.py`) | 3 von 46 Plänen angewendet (Wayward, Wednesday, Slow Horses); Rest erst nach Ende des Big-Bang-Downloads (NAS-Last). Von 11 „gesperrten" sind Columbo/Monk/Straßen von SF/Raumschiff Enterprise nur RAR-Reste neben fertigen Videos (freigebbar); echte Lücken: Bonanza, GoT, The Wire, Simpsons, Waltons, Parlament; Dalgliesh (andere TVDB-ID), Miss Marple (nicht erkannt). Nach jedem apply: Jellyfin braucht je nach Last 2–30 Min, Folgenzahl erst dann prüfen |
 | #22 (HTTP 500 bei Playback-Ende) | **Geklärt (2026-09-27):** Kein offener Arbeitsposten mehr. Root Cause seit 28.08. bekannt (Android-TV-App sendet gelegentlich negative `PositionTicks`, Server fängt das nicht ab) — Ruben-Entscheidung 28.08.: bewusst kein Server-Patch, nur als Upstream-Bug dokumentiert. Wartet auf App-Update, kein Handlungsbedarf unsererseits. Issue könnte mit Verweis auf diesen Stand geschlossen werden (Ruben-Freigabe nötig) |
-| #32 Metadaten-Lücke (Filme ohne ProviderId) | WI-3.1 (Spike+Messskript) + WI-3.2 (URIInfo.bin-Ausschluss, Vollrollout 2026-09-27) fertig. **WI-3.3 (Branch-B-Write-Pfad) ist offen und der größte verbleibende Hebel** — siehe `wi3-plan-metadaten-luecke.md` |
+| #62 (ex-#32) Metadaten-Lücke (Filme ohne ProviderId) | WI-3.1 (Spike+Messskript) + WI-3.2 (URIInfo.bin-Ausschluss, Vollrollout 2026-09-27) fertig. **WI-3.3 (Branch-B-Write-Pfad) ist offen und der größte verbleibende Hebel** — siehe `wi3-plan-metadaten-luecke.md` |
 | #52 Scan bricht bei Buffalo-Host-down ab | Nur einmalig workaround-behoben, strukturelle Lösung (eigene Library für Buffalo-Pfade) offen |
-| Immich-Jellyfin-Brücke (#49-#51) | Pilot + Automatisierung fertig |
-| Zweiter Jellyfin-Nutzer „Komo" (#43) | Fertig, GitHub-Issue noch offen (Ruben-Freigabe zum Schließen aussteht) |
+| Immich-Jellyfin-Brücke (#49-#51) | Fertig, #49/#50 geschlossen; #51 offen bis Auslöser auf 18 Uhr Ortszeit steht (aktuell 16:00 UTC fest) |
+| Zweiter Jellyfin-Nutzer „Komo" (#43) | Fertig, geschlossen 29.11. |
 
 ## Offene Architektur-Fragen (Ruben-Entscheidung)
 
-- #37 ("F:-Laufwerk einbinden") vs. #45 ("Desktop-PC raus") — sich widersprechende Anträge, ungeklärt seit 2026-09-23
 - Nachtruhe-Wunsch (Router nachts aus) vs. nächtliche NAS-Tasks (Scan 01:00, Kapitelbilder 02:00, Trickplay 03:00) — noch nicht untersucht, ob ein abgeschalteter Router die NAS mit trifft
 
 ## Bekannte strukturelle Einschränkungen

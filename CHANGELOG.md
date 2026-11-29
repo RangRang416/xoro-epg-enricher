@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026-11-29] — PM-Portfolio-Review umgesetzt (claude-system#116)
+
+- Geschlossen: #49, #50, #43 (fertig), #13, #14, #45 (gestrichen), #29/#32/#46/#47 (gebündelt in Sammel-Issue #62 „Metadaten-Erkennung“).
+- Neu: #62 (Metadaten-Erkennung, zuerst WI-3.3, dann Plan aus #29), #63 (Laptop-JDownloader nach Desktop-Vorbild).
+- #41/#42 als zurückgestellt gekennzeichnet; #37 bleibt offen (F: weder freigegeben noch gemountet); #51 offen bis Auslöser auf 18 Uhr Ortszeit steht.
+- `projekt.md` Architektur/Phasenstand: Aufnahme-Zweig stillgelegt, Desktop-PC bleibt in der Kette (JDownloader entpackt direkt nach `Y:\Eingang`), offene Frage #37 vs. #45 entfernt.
+
 ## [2026-11-29] — #59 Titel am Umlaut abgeschnitten: enricher-Fix + Reparaturskript (noch nicht auf der NAS)
 
 - `enricher.py` `parse_recinfo`: ASCII-Notweg brach am ersten Latin-1-Byte ab („Die Sch“); Titel wird jetzt nur verlängert (Kennbyte 0x05, kein UTF-8, ≤150 Zeichen). Breitenprobe 179 Aufnahmen: 17 verlängert, 162 unverändert.
