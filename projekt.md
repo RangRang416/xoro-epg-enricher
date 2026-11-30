@@ -12,12 +12,14 @@ Filme, Serien, Fotos und Heimvideos landen von selbst mit deutschen Titeln und B
 
 **Zuführungswege (jeder mit eigenen Fehlerquellen, Probleme gehören in Issues, nicht hierher):**
 1. **JDownloader auf dem Desktop-PC** → Eingangsordner auf der NAS (#53).
-2. **JDownloader auf dem Laptop** → derselbe Eingangsordner wie beim Desktop (neu, noch nicht eingerichtet).
-3. **Bestand auf dem Desktop-PC** (`windows-e`, F:-Laufwerk) — der PC bleibt fest in der Kette (#45 gestrichen).
+2. **JDownloader auf dem Laptop** → derselbe Eingangsordner wie beim Desktop (#63, noch nicht eingerichtet).
+3. **Bestand auf dem Desktop-PC** (`windows-e`, nur E:; F: ist nicht eingebunden, #37) — der PC bleibt fest in der Kette (#45 gestrichen).
 4. **Bestand auf der Buffalo-Festplatte** — weiter in Betrieb (#52).
 5. **Fotos/Heimvideos über Immich** (#49–#51).
 
-**Entfallen:** Aufnahmen vom Xoro. Der Xoro ist außer Betrieb; Aufnahmen macht künftig der Samsung-Fernseher auf USB-Stick — diese sind gerätegebunden verschlüsselt und nur auf genau diesem Fernseher abspielbar, also kein Zuführungsweg für Jellyfin. Der Aufnahme-Zweig (USB Copy → `aufnahmen/inbox` → `enricher.py`) wird nicht weiterentwickelt; was schon in Jellyfin liegt, bleibt. Die Angabe unten „Windows-PC ist als Wiedergabe-/Verarbeitungsknoten eliminiert" und die Aufnahme-Architektur sind damit vom Orchestrator nachzuziehen.
+**Entfallen:** Aufnahmen vom Xoro. Der Xoro ist außer Betrieb; Aufnahmen macht künftig der Samsung-Fernseher auf USB-Stick. Der Aufnahme-Zweig (USB Copy → `aufnahmen/inbox` → `enricher.py`) wird nicht weiterentwickelt; was schon in Jellyfin liegt, bleibt.
+
+**Vorläufig offen:** Ob die Samsung-Aufnahmen gerätegebunden verschlüsselt sind, ist nur aus Nutzerberichten bekannt, für Bernds Gerät ungeprüft (Prüfpunkt Bernd, claude-system#116). Bis dahin wird in dieser Sache nichts gebaut. Ist die Aufnahme verschlüsselt, wird *MediathekView* als Hauptweg für das öffentlich-rechtliche Angebot vorgeschlagen; ist sie es nicht, wird der Fernseher als neuer Zuführungsweg geprüft.
 
 ---
 
@@ -49,7 +51,7 @@ Unsicheres bleibt im Eingang liegen (kein „Nicht erkannt"-Ordner, siehe Phasen
 
 Windows-Desktop-PC bleibt fest in der Kette (#45 gestrichen, 29.11.): Bestand über CIFS-Mount `windows-e` (nur E:; F: nicht freigegeben/gemountet, #37 offen) und JDownloader, der lokal nach `F:\JD-Download` lädt und per Entpack-Erweiterung direkt nach `Y:\Eingang\<Paket>` (NAS) entpackt. Laptop-Nachbau: #63. Zusätzliche Quellen per CIFS-Bind-Mount: `buffalo-archiv` (alte Linkstation, Guest/SMBv1, unzuverlässig — siehe #52), `windows-e`.
 
-Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Filmtitel; per Brücke (`immich_jellyfin_bridge.py`) werden Alben als Jellyfin-Collections gespiegelt (täglich 18 Uhr).
+Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Filmtitel; per Brücke (`immich_jellyfin_bridge.py`) werden Alben als Jellyfin-Collections gespiegelt (täglich 18 Uhr Ortszeit).
 
 ## Phasenstand
 
@@ -64,7 +66,7 @@ Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Fil
 | #22 (HTTP 500 bei Playback-Ende) | **Geklärt (2026-09-27):** Kein offener Arbeitsposten mehr. Root Cause seit 28.08. bekannt (Android-TV-App sendet gelegentlich negative `PositionTicks`, Server fängt das nicht ab) — Ruben-Entscheidung 28.08.: bewusst kein Server-Patch, nur als Upstream-Bug dokumentiert. Wartet auf App-Update, kein Handlungsbedarf unsererseits. Issue könnte mit Verweis auf diesen Stand geschlossen werden (Ruben-Freigabe nötig) |
 | #62 (ex-#32) Metadaten-Lücke (Filme ohne ProviderId) | WI-3.1 (Spike+Messskript) + WI-3.2 (URIInfo.bin-Ausschluss, Vollrollout 2026-09-27) fertig. **WI-3.3 (Branch-B-Write-Pfad) ist offen und der größte verbleibende Hebel** — siehe `wi3-plan-metadaten-luecke.md` |
 | #52 Scan bricht bei Buffalo-Host-down ab | Nur einmalig workaround-behoben, strukturelle Lösung (eigene Library für Buffalo-Pfade) offen |
-| Immich-Jellyfin-Brücke (#49-#51) | Fertig, #49/#50 geschlossen; #51 offen bis Auslöser auf 18 Uhr Ortszeit steht (aktuell 16:00 UTC fest) |
+| Immich-Jellyfin-Brücke (#49-#51) | Fertig, alle drei geschlossen; Auslöser seit 29.11. täglich 18:00 Ortszeit (folgt Sommer-/Winterzeit), erster Lauf 30.11. |
 | Zweiter Jellyfin-Nutzer „Komo" (#43) | Fertig, geschlossen 29.11. |
 
 ## Offene Architektur-Fragen (Ruben-Entscheidung)
@@ -78,4 +80,4 @@ Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Fil
 
 ---
 
-*Frühere Planner/Controller-Diskussionsverläufe (Phase VI Transcoding-Analyse, Serien-Issues #21-#23 Ursachenanalyse) sind in der Git-Historie dieser Datei erhalten, hier aber nicht mehr abgebildet — nur das Ergebnis oben.*
+*Frühere Planner/Controller-Diskussionsverläufe (Phase VI Transcoding-Analyse, Serien-Issues #21-#23 Ursachenanalyse) sind in der Git-Historie dieser Datei erhalten, hier aber nicht mehr abgebydet — nur das Ergebnis oben.*
