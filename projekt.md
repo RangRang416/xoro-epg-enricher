@@ -80,4 +80,4 @@ Immich (separat, auf Rubens Windows-PC/WSL2) verwaltet Homevideos/Fotos ohne Fil
 
 ---
 
-*Frühere Planner/Controller-Diskussionsverläufe (Phase VI Transcoding-Analyse, Serien-Issues #21-#23 Ursachenanalyse) sind in der Git-Historie dieser Datei erhalten, hier aber nicht mehr abgebydet — nur das Ergebnis oben.*
+*Frühere Planner/Controller-Diskussionsverläufe (Phase VI Transcoding-Analyse, Serien-Issues #21-#23 Ursachenanalyse) sind in der Git-Historie dieser Datei erhalten, hier aber nicht mehr abgebildet — nur das Ergebnis oben.*
