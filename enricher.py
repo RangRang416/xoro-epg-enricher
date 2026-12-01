@@ -609,6 +609,25 @@ def tmdb_trailer_tag(videos) -> str:
     return ''
 
 
+def movie_trailer(tmdb, tmdb_id) -> str:
+    """Trailer-Adresse eines TMDb-Films für die NFO; bei jedem Fehler '' (nie Grund zum Abbruch)."""
+    try:
+        return tmdb_trailer_tag(tmdb.movie_videos(tmdb_id)) if tmdb and tmdb_id else ''
+    except Exception as e:
+        print(f'  Trailer nicht ermittelt: {e}')
+        return ''
+
+
+def series_trailer(tvdb, series: dict) -> str:
+    """Trailer-Adresse einer TVDb-Serie für die tvshow.nfo; bei jedem Fehler ''."""
+    try:
+        tvdb_id = _tvdb_id(series)
+        return youtube_trailer_tag((tvdb.series_details(tvdb_id) or {}).get('trailers')) if tvdb and tvdb_id else ''
+    except Exception as e:
+        print(f'  Trailer nicht ermittelt: {e}')
+        return ''
+
+
 def build_tvshow_nfo(series: dict, trailer: str = '') -> str:
     root = Element('tvshow')
     name, overview = _series_de(series)
@@ -874,7 +893,8 @@ def process_folder(folder: Path, tmdb, tvdb, dry_run: bool, force: bool) -> str:
         try:
             kind, details = tmdb.best_match(title)
             if details:
-                nfo_content = build_movie_nfo(details, channel, epg_title=title)
+                trailer = movie_trailer(tmdb, details.get('id')) if kind == 'movie' else ''
+                nfo_content = build_movie_nfo(details, channel, epg_title=title, trailer=trailer)
                 poster_url  = tmdb.poster_url(details)
                 print(f'  TMDb:   {details.get("title") or details.get("name", "?")} ({kind})')
             else:
@@ -1199,7 +1219,7 @@ def _process_existing_movie(folder: Path, tmdb, dry_run: bool, force: bool, stat
     try:
         details = tmdb.best_match_movie(title, year or None)
         if details:
-            nfo_content = build_movie_nfo(details)
+            nfo_content = build_movie_nfo(details, trailer=movie_trailer(tmdb, details.get('id')))
             poster_url  = tmdb.poster_url(details)
             matched = details.get('title') or details.get('name', '?')
             print(f'  TMDb:  {matched}')
@@ -1318,7 +1338,7 @@ def scan_existing_series(dest_series: Path, tvdb, dry_run: bool) -> dict:
                     if dry_run:
                         print(f'  [dry-run] tvshow.nfo → {series.get("name")}')
                     else:
-                        tvshow_nfo.write_text(build_tvshow_nfo(series), encoding='utf-8')
+                        tvshow_nfo.write_text(build_tvshow_nfo(series, series_trailer(tvdb, series)), encoding='utf-8')
                         print(f'  tvshow.nfo → {series.get("name")}')
                     time.sleep(0.3)
                 else:
