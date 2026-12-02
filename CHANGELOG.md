@@ -1,5 +1,10 @@
 # Changelog
 
+## [2026-12-02] — #58 Trailer-Rollout fortgesetzt, Aufnahme-Trailer geparkt
+
+- NAS `trailer_rollout.py 30` am 01.12. und 02.12.: je 30/30 mit Trailer, unverändert, wieder gesperrt; gesamt 105, Rest ca. 20.
+- Zweig `trailer-aufnahmen`: `enricher.py` ergänzt Trailer auch für Aufnahmen (`movie_trailer`/`series_trailer`, Fehler → leer) + Tests; nicht gemergt/deployt, da Aufnahme-Zweig stillgelegt (#116).
+
 ## [2026-11-29] — PM-Portfolio-Review umgesetzt (claude-system#116)
 
 - Geschlossen: #49, #50, #43 (fertig), #13, #14, #45 (gestrichen), #29/#32/#46/#47 (gebündelt in Sammel-Issue #62 „Metadaten-Erkennung“).
