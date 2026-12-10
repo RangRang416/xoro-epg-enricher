@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026-12-10] — Eingang: Filme mit Reihennamen vor dem Titel (#53)
+
+- `inbox.py` `_pick_movie_second_stage`: überzählige Wörter im Dateinamen gelten auch, wenn sie im jeweils anderen Titel desselben TMDb-Films stehen („Sherlock Holmes Die Geheimwaffe 1942“ → „Die Geheimwaffe“, Original „Sherlock Holmes and the Secret Weapon“). Weiter nur bei genau einem Treffer im Jahr.
+- 4 neue Tests (Treffer, fremdes Wort, zwei Treffer im Jahr, fehlendes Titelwort); bekannte 5 Fehler aus #61 unverändert.
+- Probelauf NAS alt/neu gegen echten Eingang: keine Unterschiede. Sherlock-Holmes-Serie (1984) + 2 Filme vorher per Ordner-Umbenennung zugeordnet.
+
 ## [2026-12-02] — #58 Trailer-Rollout fortgesetzt, Aufnahme-Trailer geparkt
 
 - NAS `trailer_rollout.py 30` am 01.12. und 02.12.: je 30/30 mit Trailer, unverändert, wieder gesperrt; gesamt 105, Rest ca. 20.

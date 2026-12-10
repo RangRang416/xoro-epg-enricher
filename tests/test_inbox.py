@@ -376,6 +376,25 @@ class Movies(unittest.TestCase):
         self.assertIsNone(inbox.pick_movie(self.FakeTmdb([dict(self.LEON, title='Anderer', original_title='Other')]),
                                            'Leon Der Profi', '1994')[0])
 
+    SECRET = {'id': 18706, 'title': 'Die Geheimwaffe', 'original_title': 'Sherlock Holmes and the Secret Weapon',
+              'release_date': '1942-12-25'}
+
+    def test_series_prefix_from_original_title(self):
+        # Reihenname vor dem deutschen Titel: Wörter stehen im Originaltitel desselben Films
+        m = inbox.pick_movie(self.FakeTmdb([self.SECRET]), 'Sherlock Holmes Die Geheimwaffe', '1942')[0]
+        self.assertEqual(m['id'], 18706)
+
+    def test_extra_word_not_in_other_title_unsure(self):
+        self.assertIsNone(inbox.pick_movie(self.FakeTmdb([self.SECRET]), 'Batman Die Geheimwaffe', '1942')[0])
+
+    def test_series_prefix_two_hits_in_year_unsure(self):
+        r = [self.SECRET, dict(self.SECRET, id=99, title='Die Geheimwaffe 2', original_title='Other')]
+        self.assertIsNone(inbox.pick_movie(self.FakeTmdb(r), 'Sherlock Holmes Die Geheimwaffe', '1942')[0])
+
+    def test_other_title_words_do_not_replace_missing_title_words(self):
+        # Wort aus dem deutschen Titel fehlt -> auch Originaltitel-Wörter retten das nicht
+        self.assertIsNone(inbox.pick_movie(self.FakeTmdb([self.SECRET]), 'Sherlock Holmes Secret', '1942')[0])
+
     def _setup(self, tmdb, with_movies=True, files=None):
         import tempfile
         tmp = Path(tempfile.mkdtemp())

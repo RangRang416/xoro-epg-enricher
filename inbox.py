@@ -253,13 +253,17 @@ def _pick_movie_second_stage(results: list, title: str, year: str):
     """Zweite Stufe, nur wenn die erste nichts fand. Nimmt einen TMDb-Treffer nur, wenn
     (1) sein Erscheinungsjahr stimmt, (2) es in den Treffern genau EINEN Film dieses Jahres gibt und
     (3) alle Wörter seines Titels (deutsch oder Original) im Dateinamen vorkommen und überzählig nur
-    Ziffern oder Füllwörter sind. Sonst: unsicher, Film bleibt liegen. Kein Rückfall ohne Jahr."""
+    Ziffern, Füllwörter oder Wörter aus dem jeweils ANDEREN Titel desselben Films sind
+    ("Sherlock Holmes Die Geheimwaffe" = deutsch "Die Geheimwaffe" + Reihenname aus dem Original
+    "Sherlock Holmes and the Secret Weapon"). Sonst: unsicher, Film bleibt liegen. Kein Rückfall ohne Jahr."""
     in_year = [r for r in results if str(r.get('release_date', ''))[:4] == str(year)]
     if len(in_year) != 1:
         return None, f'Zweitstufe: {len(in_year)} Treffer im Jahr {year}, nicht genau einer'
     cand = in_year[0]
-    for name in (cand.get('title'), cand.get('original_title')):
+    names = (cand.get('title'), cand.get('original_title'))
+    for i, name in enumerate(names):
         wanted, rest = _words(name), _words(title)
+        other = set(_words(names[1 - i]))
         if not wanted or all(w in _FILLER_WORDS for w in wanted):   # Titel nur aus Füllwörtern: zu unscharf
             continue
         for w in wanted:
@@ -268,7 +272,7 @@ def _pick_movie_second_stage(results: list, title: str, year: str):
             else:
                 break
         else:
-            if all(w.isdigit() or w in _FILLER_WORDS for w in rest):
+            if all(w.isdigit() or w in _FILLER_WORDS or w in other for w in rest):
                 return cand, ''
     return None, 'Zweitstufe: Titel passt nicht sicher zum einzigen Treffer'
 
